@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İslam Tarihi Çalışma Tuvali</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Chosen Palette: Warm Neutrals with Islamic Art Accents */
+        :root {
+            --bg-sand: #fdfbf7;
+            --text-primary: #2d3748;
+            --accent-teal: #319795;
+            --accent-gold: #d69e2e;
+            --accent-terracotta: #c05621;
+        }
+        body {
+            background-color: var(--bg-sand);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        /* Custom Scrollbar for side nav */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e0;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a0aec0;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+    <!-- Application Structure Plan:
+         - Layout: Sidebar navigation (collapsible on mobile) + Main Content Area.
+         - Sections: 
+           1. Dashboard (Timeline)
+           2. Emeviler (Umayyads) - Cards + Chart
+           3. Abbasiler (Abbasids) - Text + Influence Chart
+           4. Endülüs (Andalus) - Tabs
+           5. Mısır ve Doğu (States) - Interactive Grid
+           6. Kavramlar (Dictionary) - Search
+           7. Sınav (Quiz) - Interactive
+         - Justification: This structure breaks down the massive timeline into manageable, thematic chunks, mirroring the user's study process (Subject -> Detail -> Test).
+    -->
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <!-- Mobile Menu Button -->
+    <button id="mobile-menu-btn" class="md:hidden fixed top-4 left-4 z-50 bg-teal-600 text-white p-2 rounded shadow-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+    </button>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="transform -translate-x-full md:translate-x-0 transition-transform duration-300 fixed md:relative z-40 w-64 h-full bg-white border-r border-gray-200 flex flex-col shadow-xl md:shadow-none">
+        <div class="p-6 border-b border-gray-100 bg-teal-700 text-white">
+            <h1 class="text-xl font-bold">İslam Tarihi</h1>
+            <p class="text-xs text-teal-100 mt-1">Çalışma Tuvali</p>
+        </div>
+        <nav class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1">
+                <li><button onclick="navigate('dashboard')" class="nav-item w-full text-left px-6 py-3 hover:bg-teal-50 hover:text-teal-700 transition flex items-center gap-3 border-r-4 border-transparent active-nav">
+                    <span>⏳</span> Kronoloji
+                </button></li>
+                <li><button onclick="navigate('emeviler')" class="nav-item w-full text-left px-6 py-3 hover:bg-teal-50 hover:text-teal-700 transition flex items-center gap-3 border-r-4 border-transparent">
+                    <span>👑</span> Emeviler
+                </button></li>
+                <li><button onclick="navigate('abbasiler')" class="nav-item w-full text-left px-6 py-3 hover:bg-teal-50 hover:text-teal-700 transition flex items-center gap-3 border-r-4 border-transparent">
+                    <span>🏛️</span> Abbasiler
+                </button></li>
+                <li><button onclick="navigate('endulus')" class="nav-item w-full text-left px-6 py-3 hover:bg-teal-50 hover:text-teal-700 transition flex items-center gap-3 border-r-4 border-transparent">
+                    <span>🕌</span> Endülüs
+                </button></li>
+                <li><button onclick="navigate('diger')" class="nav-item w-full text-left px-6 py-3 hover:bg-teal-50 hover:text-teal-700 transition flex items-center gap-3 border-r-4 border-transparent">
+                    <span>🌍</span> Mısır ve Doğu
+                </button></li>
+                <li><button onclick="navigate('kavramlar')" class="nav-item w-full text-left px-6 py-3 hover:bg-teal-50 hover:text-teal-700 transition flex items-center gap-3 border-r-4 border-transparent">
+                    <span>📖</span> Kavramlar
+                </button></li>
+                <li><button onclick="navigate('sinav')" class="nav-item w-full text-left px-6 py-3 hover:bg-teal-50 hover:text-teal-700 transition flex items-center gap-3 border-r-4 border-transparent">
+                    <span>📝</span> Sınav Modu
+                </button></li>
+            </ul>
+        </nav>
+        <div class="p-4 border-t border-gray-200 text-center text-xs text-gray-500">
+            Sınav Odaklı Özet
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 h-full overflow-y-auto bg-stone-50 p-4 md:p-8 relative">
+        
+        <!-- SECTION: DASHBOARD (CHRONOLOGY) -->
+        <section id="dashboard" class="content-section fade-in">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Büyük Kronoloji</h2>
+                <p class="text-gray-600 mb-8">Olayların neden-sonuç ilişkisini kavramak için zaman çizelgesi.</p>
+
+                <div class="relative border-l-4 border-teal-200 ml-4 space-y-8" id="timeline-container">
+                    <!-- Timeline items injected via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: EMEVILER -->
+        <section id="emeviler" class="content-section hidden fade-in">
+            <div class="max-w-5xl mx-auto">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b pb-2 border-gray-300">Emeviler (Süfyaniler ve Mervaniler)</h2>
+                <p class="mb-6 text-gray-700">Muaviye ile başlayan saltanat dönemi, fetihlerin zirveye ulaştığı ancak Mevali politikası yüzünden iç huzursuzlukların arttığı bir dönemdir.</p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <!-- Chart Card -->
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <h3 class="font-bold text-lg mb-4 text-gray-700">Halifelerin İktidar Süreleri</h3>
+                        <div class="chart-container">
+                            <canvas id="emeviChart"></canvas>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-2 text-center">İstikrar ve kargaşa dönemlerinin karşılaştırılması.</p>
+                    </div>
+
+                    <!-- Key Figures Accordion -->
+                    <div class="space-y-4">
+                        <h3 class="font-bold text-lg text-gray-700">Kritik Liderler ve İcraatları</h3>
+                        
+                        <div class="bg-white rounded-lg shadow cursor-pointer group" onclick="toggleAccordion('acc-muaviye')">
+                            <div class="p-4 flex justify-between items-center bg-orange-50 rounded-t-lg">
+                                <span class="font-semibold text-orange-900">1. Muaviye (Kurucu)</span>
+                                <span class="text-orange-500 group-hover:rotate-180 transition-transform">▼</span>
+                            </div>
+                            <div id="acc-muaviye" class="hidden p-4 text-sm text-gray-700 border-t">
+                                <ul class="list-disc pl-5 space-y-1">
+                                    <li><strong>Sistem:</strong> Halifeliği Saltanata dönüştürdü.</li>
+                                    <li><strong>Donanma:</strong> İlk İslam donanması, İstanbul kuşatması (669).</li>
+                                    <li><strong>Politika:</strong> "Hilm" siyaseti (yumuşak güç).</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-lg shadow cursor-pointer group" onclick="toggleAccordion('acc-yezid')">
+                            <div class="p-4 flex justify-between items-center bg-red-50 rounded-t-lg">
+                                <span class="font-semibold text-red-900">2. Yezid (Travmalar)</span>
+                                <span class="text-red-500 group-hover:rotate-180 transition-transform">▼</span>
+                            </div>
+                            <div id="acc-yezid" class="hidden p-4 text-sm text-gray-700 border-t">
+                                <ul class="list-disc pl-5 space-y-1">
+                                    <li><strong>Kerbela (680):</strong> Hz. Hüseyin'in şehadeti.</li>
+                                    <li><strong>Harre Vakası:</strong> Medine yağması.</li>
+                                    <li><strong>Kabe:</strong> Mancınıkla vurulması.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-lg shadow cursor-pointer group" onclick="toggleAccordion('acc-abdulmelik')">
+                            <div class="p-4 flex justify-between items-center bg-blue-50 rounded-t-lg">
+                                <span class="font-semibold text-blue-900">3. Abdülmelik (2. Kurucu)</span>
+                                <span class="text-blue-500 group-hover:rotate-180 transition-transform">▼</span>
+                            </div>
+                            <div id="acc-abdulmelik" class="hidden p-4 text-sm text-gray-700 border-t">
+                                <ul class="list-disc pl-5 space-y-1">
+                                    <li><strong>Arapçalaştırma:</strong> Resmi dil Arapça oldu.</li>
+                                    <li><strong>Para:</strong> İlk İslam parası basıldı.</li>
+                                    <li><strong>Birlik:</strong> İbn Zübeyr isyanı bastırıldı.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                         <div class="bg-white rounded-lg shadow cursor-pointer group" onclick="toggleAccordion('acc-omer')">
+                            <div class="p-4 flex justify-between items-center bg-green-50 rounded-t-lg">
+                                <span class="font-semibold text-green-900">4. Ömer b. Abdülaziz</span>
+                                <span class="text-green-500 group-hover:rotate-180 transition-transform">▼</span>
+                            </div>
+                            <div id="acc-omer" class="hidden p-4 text-sm text-gray-700 border-t">
+                                <ul class="list-disc pl-5 space-y-1">
+                                    <li><strong>Reform:</strong> Mevali politikasını kaldırdı.</li>
+                                    <li><strong>Adalet:</strong> Ehl-i Beyt'e haklarını iade etti.</li>
+                                    <li><strong>5. Raşid Halife:</strong> Adaletiyle anılır.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: ABBASILER -->
+        <section id="abbasiler" class="content-section hidden fade-in">
+            <div class="max-w-5xl mx-auto">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b pb-2 border-gray-300">Abbasiler</h2>
+                <p class="mb-6 text-gray-700">İran ve Türk unsurlarının devlet yapısında yükseldiği, bilimin zirve yaptığı ancak merkezi otoritenin zamanla zayıfladığı dönem.</p>
+
+                <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+                    <h3 class="font-bold text-lg mb-2 text-gray-700">Devlet İçindeki Etki Değişimi</h3>
+                    <p class="text-sm text-gray-500 mb-4">Arap, İran ve Türk nüfuzunun zaman içindeki değişimi.</p>
+                    <div class="chart-container">
+                        <canvas id="abbasiChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-indigo-50 p-6 rounded-lg border-l-4 border-indigo-500">
+                        <h4 class="font-bold text-indigo-800 mb-2">⚔️ İhtilal ve Kuruluş</h4>
+                        <p class="text-sm text-gray-700 mb-2"><strong>Propaganda:</strong> "Al-i Muhammed'in Rızası" (Ehl-i Beyt sevgisi kullanıldı).</p>
+                        <p class="text-sm text-gray-700 mb-2"><strong>Merkezler:</strong> Humeyme (Plan) -> Horasan (Ordu) -> Kufe (İlan).</p>
+                        <p class="text-sm text-gray-700"><strong>Sonuç:</strong> 750 Zab Suyu Savaşı ile Emeviler yıkıldı.</p>
+                    </div>
+                    <div class="bg-emerald-50 p-6 rounded-lg border-l-4 border-emerald-500">
+                        <h4 class="font-bold text-emerald-800 mb-2">🧬 Türklerin Yükselişi</h4>
+                        <p class="text-sm text-gray-700 mb-2"><strong>Me'mun:</strong> İranlılara güvenmediği için Türkleri ilk kez devlet kademesine aldı.</p>
+                        <p class="text-sm text-gray-700 mb-2"><strong>Mu'tasım:</strong> Türkler için <strong>Samarra</strong> şehrini kurdu. Savaşçı özelliklerini korumalarını istedi.</p>
+                        <p class="text-sm text-gray-700"><strong>Sonuç:</strong> Ordu tamamen Türkleşti.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: ENDULUS -->
+        <section id="endulus" class="content-section hidden fade-in">
+            <div class="max-w-5xl mx-auto">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b pb-2 border-gray-300">Endülüs (İspanya)</h2>
+                
+                <!-- Tab Headers -->
+                <div class="flex space-x-2 border-b border-gray-200 mb-6 overflow-x-auto pb-2">
+                    <button onclick="switchTab('end-valiler')" class="tab-btn px-4 py-2 bg-white rounded-t-lg border hover:bg-gray-50 text-sm font-semibold active-tab" data-target="end-valiler">Valiler Dönemi</button>
+                    <button onclick="switchTab('end-emirlik')" class="tab-btn px-4 py-2 bg-white rounded-t-lg border hover:bg-gray-50 text-sm font-semibold" data-target="end-emirlik">Emirlik Dönemi</button>
+                    <button onclick="switchTab('end-halifelik')" class="tab-btn px-4 py-2 bg-white rounded-t-lg border hover:bg-gray-50 text-sm font-semibold" data-target="end-halifelik">Halifelik Dönemi</button>
+                    <button onclick="switchTab('end-tevaif')" class="tab-btn px-4 py-2 bg-white rounded-t-lg border hover:bg-gray-50 text-sm font-semibold" data-target="end-tevaif">Tevaif-i Mülük</button>
+                    <button onclick="switchTab('end-girnata')" class="tab-btn px-4 py-2 bg-white rounded-t-lg border hover:bg-gray-50 text-sm font-semibold" data-target="end-girnata">Gırnata (Son)</button>
+                </div>
+
+                <!-- Tab Content -->
+                <div id="end-valiler" class="tab-content bg-white p-6 rounded-b-lg shadow-sm border border-t-0 block">
+                    <h3 class="text-xl font-bold text-teal-800 mb-2">Valiler Dönemi (711-756)</h3>
+                    <p class="text-gray-700">Müslümanların İspanya'ya girişi ve yerleşme çabaları.</p>
+                    <div class="mt-4 p-4 bg-gray-50 rounded">
+                        <p><strong>Önemli Olay:</strong> 732 Puvatya (Belatüşşüheda) Savaşı. Müslümanların Avrupa içlerine (Fransa) ilerleyişi durduruldu.</p>
+                    </div>
+                </div>
+
+                <div id="end-emirlik" class="tab-content bg-white p-6 rounded-b-lg shadow-sm border border-t-0 hidden">
+                    <h3 class="text-xl font-bold text-teal-800 mb-2">Emirlik Dönemi (756-929)</h3>
+                    <p class="text-gray-700">Bağımsız devletleşme süreci.</p>
+                    <div class="mt-4 p-4 bg-gray-50 rounded">
+                        <p><strong>I. Abdurrahman:</strong> Abbasi katliamından kaçarak Endülüs'e geldi ve devleti kurdu. Lakabı "Kureyş Doğanı".</p>
+                    </div>
+                </div>
+
+                <div id="end-halifelik" class="tab-content bg-white p-6 rounded-b-lg shadow-sm border border-t-0 hidden">
+                    <h3 class="text-xl font-bold text-teal-800 mb-2">Halifelik Dönemi (929-1031)</h3>
+                    <p class="text-gray-700">Zirve dönemi. Siyasi ve kültürel altın çağ.</p>
+                    <div class="mt-4 p-4 bg-gray-50 rounded">
+                        <p><strong>III. Abdurrahman:</strong> Abbasilere ve Fatımilere karşı kendisini <strong>Halife</strong> ilan etti. İslam dünyasında aynı anda 3 halife oldu.</p>
+                    </div>
+                </div>
+
+                <div id="end-tevaif" class="tab-content bg-white p-6 rounded-b-lg shadow-sm border border-t-0 hidden">
+                    <h3 class="text-xl font-bold text-teal-800 mb-2">Tevaif-i Mülük (1031-1090)</h3>
+                    <p class="text-gray-700">Parçalanma ve küçük şehir devletçikleri dönemi.</p>
+                    <div class="mt-4 p-4 bg-gray-50 rounded">
+                        <p><strong>Kavram:</strong> Merkezi otorite zayıflayınca ortaya çıkan beylikler. Hristiyanların "Reconquista" (Yeniden Fetih) hareketi hızlandı.</p>
+                    </div>
+                </div>
+
+                <div id="end-girnata" class="tab-content bg-white p-6 rounded-b-lg shadow-sm border border-t-0 hidden">
+                    <h3 class="text-xl font-bold text-teal-800 mb-2">Gırnata Sultanlığı (1238-1492)</h3>
+                    <p class="text-gray-700">Beni Ahmer devleti. Endülüs'ün son kalesi.</p>
+                    <div class="mt-4 p-4 bg-gray-50 rounded border-l-4 border-red-500">
+                        <p class="mb-2"><strong>Siyasi:</strong> Gücü az, diplomasi ile ayakta kaldı.</p>
+                        <p><strong>Sanat:</strong> Muazzam <strong>El-Hamra Sarayı</strong> bu dönemde inşa edildi.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: MISIR VE DOGU -->
+        <section id="diger" class="content-section hidden fade-in">
+            <div class="max-w-6xl mx-auto">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b pb-2 border-gray-300">Mısır ve Doğudaki Devletler</h2>
+                <p class="mb-6 text-gray-700">Abbasilerin zayıflamasıyla (Tevaif-i Mülük) ortaya çıkan devletler.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Egypt Column -->
+                    <div>
+                        <h3 class="text-xl font-bold text-center bg-yellow-100 p-2 rounded mb-4">🇪🇬 Mısır'da Kurulanlar</h3>
+                        <div class="space-y-3">
+                            <div class="bg-white p-4 rounded shadow border-l-4 border-yellow-500">
+                                <h4 class="font-bold">1. Tolunoğulları (868)</h4>
+                                <p class="text-sm text-gray-600">Kurucu: Ahmed b. Tolun. Mısır'da kurulan <strong>ilk</strong> Türk-İslam devleti.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded shadow border-l-4 border-yellow-500">
+                                <h4 class="font-bold">2. İhşidiler (Akşitler) (935)</h4>
+                                <p class="text-sm text-gray-600">Kurucu: Muhammed b. Tuğç. Mısır'da kurulan <strong>ikinci</strong> Türk devleti. Hicaz'a hakim oldular.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded shadow border-l-4 border-green-500">
+                                <h4 class="font-bold">3. Fâtımîler (909)</h4>
+                                <p class="text-sm text-gray-600">Şii (İsmailî) devlet. Kahire'yi kurdular. Abbasilere rakip halifelik ilan ettiler.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded shadow border-l-4 border-yellow-600">
+                                <h4 class="font-bold">4. Eyyübiler (1171)</h4>
+                                <p class="text-sm text-gray-600">Kurucu: Selahaddin Eyyubi. <strong>Hıttin Savaşı</strong> ile Kudüs'ü geri aldılar.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded shadow border-l-4 border-red-600">
+                                <h4 class="font-bold">5. Memlükler (1250)</h4>
+                                <p class="text-sm text-gray-600"><strong>Ayn Calut Savaşı</strong> ile Moğolları tarihte ilk kez durdurdular.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- East Column -->
+                    <div>
+                        <h3 class="text-xl font-bold text-center bg-purple-100 p-2 rounded mb-4">🇮🇷 İran ve Doğudakiler</h3>
+                        <div class="space-y-3">
+                            <div class="bg-white p-4 rounded shadow border-l-4 border-purple-400">
+                                <h4 class="font-bold">Tahiriler & Saffariler</h4>
+                                <p class="text-sm text-gray-600">Tahiriler Abbasilere bağlı ilk yarı bağımsız devlet. Saffariler halktan (bakırcı) çıkan isyanla kuruldu.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded shadow border-l-4 border-purple-500">
+                                <h4 class="font-bold">Samaniler</h4>
+                                <p class="text-sm text-gray-600">Orta Asya/İran. Türklerin İslamlaşmasında (Karahanlılar) etkili oldular. Bilim ve kültür merkezi.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded shadow border-l-4 border-purple-800">
+                                <h4 class="font-bold">Büveyhoğulları</h4>
+                                <p class="text-sm text-gray-600">Şii kökenli. 945'te Bağdat'ı işgal edip Halifeyi kukla yaptılar (Emirü'l-Ümerâ dönemi). 1055'te Selçuklular yıktı.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: KAVRAMLAR -->
+        <section id="kavramlar" class="content-section hidden fade-in">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b pb-2 border-gray-300">Kavramlar Sözlüğü</h2>
+                
+                <input type="text" id="searchInput" onkeyup="filterGlossary()" placeholder="Kavram ara (Örn: Mevali)..." class="w-full p-4 rounded-lg border border-gray-300 shadow-sm mb-6 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+
+                <div id="glossary-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Glossary items injected via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: SINAV -->
+        <section id="sinav" class="content-section hidden fade-in">
+            <div class="max-w-2xl mx-auto bg-white p-8 rounded-xl shadow-lg border border-gray-200">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4 text-center">Sınav Modu</h2>
+                <p class="text-gray-500 text-center mb-8">Bilgilerini test et. "Sınav Sorusu Potansiyeli" olan konulardan seçilmiştir.</p>
+
+                <div id="quiz-container">
+                    <div id="question-area" class="mb-6">
+                        <h3 id="question-text" class="text-lg font-semibold text-gray-800 mb-4">Soru yükleniyor...</h3>
+                        <div id="options-area" class="space-y-3">
+                            <!-- Options injected via JS -->
+                        </div>
+                    </div>
+                    <div id="quiz-feedback" class="hidden p-4 rounded-lg mb-4 text-center font-bold"></div>
+                    <button id="next-btn" onclick="nextQuestion()" class="w-full py-3 bg-teal-600 text-white rounded-lg font-semibold hover:bg-teal-700 transition hidden">Sonraki Soru</button>
+                    <button id="restart-btn" onclick="initQuiz()" class="w-full py-3 bg-gray-600 text-white rounded-lg font-semibold hover:bg-gray-700 transition hidden">Tekrar Başla</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- DATA ---
+        
+        const timelineEvents = [
+            { year: 661, event: "Emevi Devleti'nin Kuruluşu", desc: "Muaviye Şam'da halifeliğini ilan etti." },
+            { year: 680, event: "Kerbela Olayı", desc: "Hz. Hüseyin şehit edildi. Şii-Sünni ayrımı kesinleşti.", important: true },
+            { year: 711, event: "İspanya'nın Fethi", desc: "Tarık b. Ziyad Endülüs'e geçti." },
+            { year: 732, event: "Puvatya Savaşı", desc: "Müslümanların Avrupa'daki ilerleyişi durdu." },
+            { year: 750, event: "Zab Suyu Savaşı", desc: "Abbasiler Emevileri yendi. Devlet yıkıldı.", important: true },
+            { year: 751, event: "Talas Savaşı", desc: "Türkler İslam'a girmeye başladı." },
+            { year: 756, event: "Endülüs Emevi Devleti", desc: "I. Abdurrahman İspanya'da bağımsız emirlik kurdu." },
+            { year: 762, event: "Bağdat'ın Kuruluşu", desc: "Halife Mansur başkenti inşa etti." },
+            { year: 836, event: "Samarra'nın Kuruluşu", desc: "Halife Mu'tasım Türkler için özel şehir kurdu.", important: true },
+            { year: 868, event: "Tolunoğulları", desc: "Mısır'da kurulan ilk Türk-İslam devleti." },
+            { year: 909, event: "Fâtımî Devleti", desc: "Kuzey Afrika'da Şii Hilafeti başladı." },
+            { year: 945, event: "Büveyhoğulları İşgali", desc: "Bağdat Şii baskısı altına girdi (Emirü'l-ümerâ)." },
+            { year: 1055, event: "Selçuklular Bağdat'ta", desc: "Tuğrul Bey halifeyi kurtardı, güç Türklere geçti." },
+            { year: 1258, event: "Bağdat'ın Yıkılışı", desc: "Moğollar Abbasi devletine son verdi.", important: true },
+            { year: 1492, event: "Gırnata'nın Düşüşü", desc: "İspanya'daki son İslam devleti yıkıldı." }
+        ];
+
+        const glossary = [
+            { term: "Mevali", def: "Emevilerin Arap olmayan Müslümanlara (Türk, İranlı) 'Azatlı köle' muamelesi yapıp vergi alması." },
+            { term: "Şuubiye", def: "Mevali politikasına karşı Arap olmayanların kendi kültürlerini savunma akımı." },
+            { term: "Mihne", def: "Halife Me'mun döneminde 'Kuran mahluktur' görüşünü zorla kabul ettirme baskısı." },
+            { term: "Emirü'l-Ümerâ", def: "Abbasiler zayıfladığında askeri valilerin halifenin yetkilerini eline aldığı makam." },
+            { term: "Tevaif-i Mülük", def: "Endülüs ve Abbasilerin zayıflamasıyla ortaya çıkan küçük şehir devletçikleri." },
+            { term: "Gulâm Sistemi", def: "Küçük yaşta toplanan çocukların asker olarak yetiştirilmesi." },
+            { term: "Saltanat", def: "Halifeliğin babadan oğula geçmesi (Muaviye başlattı)." }
+        ];
+
+        const quizQuestions = [
+            { q: "Emevi devletinin yıkılmasındaki en büyük etken olan politika hangisidir?", a: ["Mevali Politikası", "İskan Politikası", "Mihne Politikası", "Hoşgörü Politikası"], correct: 0 },
+            { q: "Mısır'da kurulan İLK Türk-İslam devleti hangisidir?", a: ["Memlükler", "Eyyübiler", "Tolunoğulları", "İhşidiler"], correct: 2 },
+            { q: "Abbasiler döneminde Türkler için kurulan özel ordu şehri hangisidir?", a: ["Bağdat", "Samarra", "Kahire", "Kufe"], correct: 1 },
+            { q: "Moğolları tarihte ilk kez durduran devlet ve savaş hangisidir?", a: ["Memlükler - Ayn Calut", "Eyyübiler - Hıttin", "Selçuklular - Malazgirt", "Abbasiler - Zab"], correct: 0 },
+            { q: "Halife Me'mun döneminde kurulan tercüme ve bilim merkezi nedir?", a: ["Nizamiye Medresesi", "Darülhikme", "Beytülhikme", "Ezher"], correct: 2 }
+        ];
+
+        // --- CHART CONFIG ---
+        
+        function initCharts() {
+            // Emevi Chart
+            const emeviCtx = document.getElementById('emeviChart').getContext('2d');
+            new Chart(emeviCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Muaviye', 'Yezid', 'Abdülmelik', 'Velid', 'Ömer b. A.'],
+                    datasets: [{
+                        label: 'İktidar Süresi (Yıl)',
+                        data: [19, 3, 20, 10, 2],
+                        backgroundColor: ['#ed8936', '#f56565', '#4299e1', '#48bb78', '#38b2ac'],
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            // Abbasi Chart
+            const abbasiCtx = document.getElementById('abbasiChart').getContext('2d');
+            new Chart(abbasiCtx, {
+                type: 'line',
+                data: {
+                    labels: ['750 (Kuruluş)', '780 (Harun Reşid)', '820 (Me\'mun)', '840 (Mu\'tasım)', '945 (Büveyhi)'],
+                    datasets: [
+                        {
+                            label: 'Arap Etkisi',
+                            data: [90, 60, 40, 20, 10],
+                            borderColor: '#e53e3e',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'İran Etkisi',
+                            data: [20, 80, 60, 30, 20],
+                            borderColor: '#805ad5',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Türk Etkisi',
+                            data: [0, 10, 50, 90, 95],
+                            borderColor: '#38b2ac',
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    scales: { y: { min: 0, max: 100, title: {display: true, text: 'Etki Gücü (%)'} } }
+                }
+            });
+        }
+
+        // --- NAVIGATION LOGIC ---
+
+        function navigate(sectionId) {
+            // Update Menu
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('bg-teal-50', 'text-teal-700', 'border-teal-500', 'active-nav');
+                el.classList.add('border-transparent');
+            });
+            event.currentTarget.classList.add('bg-teal-50', 'text-teal-700', 'border-teal-500', 'active-nav');
+            event.currentTarget.classList.remove('border-transparent');
+
+            // Show Section
+            document.querySelectorAll('.content-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(sectionId).classList.remove('hidden');
+
+            // Close Mobile Menu if open
+            if(window.innerWidth < 768) {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+            }
+        }
+
+        function toggleAccordion(id) {
+            const el = document.getElementById(id);
+            el.classList.toggle('hidden');
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+            
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('bg-white', 'border-b-0', 'active-tab');
+                el.classList.add('bg-gray-100');
+            });
+            const btn = document.querySelector(`button[data-target="${tabId}"]`);
+            btn.classList.remove('bg-gray-100');
+            btn.classList.add('bg-white', 'border-b-0', 'active-tab');
+        }
+
+        // --- CONTENT POPULATION ---
+
+        function renderTimeline() {
+            const container = document.getElementById('timeline-container');
+            container.innerHTML = timelineEvents.map(item => `
+                <div class="mb-8 ml-6 relative group">
+                    <span class="absolute -left-10 w-8 h-8 rounded-full flex items-center justify-center ${item.important ? 'bg-red-500 text-white ring-4 ring-red-100' : 'bg-teal-500 text-white'} font-bold text-xs shadow-md z-10">
+                        ${item.year.toString().slice(-2)}
+                    </span>
+                    <div class="bg-white p-4 rounded-lg shadow border border-gray-100 transform transition hover:-translate-y-1 hover:shadow-lg">
+                        <div class="flex justify-between items-baseline mb-1">
+                            <h3 class="text-lg font-bold text-gray-800">${item.event}</h3>
+                            <span class="text-sm font-semibold text-teal-600">${item.year}</span>
+                        </div>
+                        <p class="text-gray-600 text-sm">${item.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderGlossary() {
+            const container = document.getElementById('glossary-grid');
+            container.innerHTML = glossary.map(item => `
+                <div class="glossary-item bg-white p-4 rounded-lg shadow-sm border border-gray-100">
+                    <h4 class="font-bold text-teal-700 mb-1">${item.term}</h4>
+                    <p class="text-sm text-gray-600">${item.def}</p>
+                </div>
+            `).join('');
+        }
+
+        function filterGlossary() {
+            const input = document.getElementById('searchInput').value.toLowerCase();
+            const items = document.querySelectorAll('.glossary-item');
+            items.forEach(item => {
+                const term = item.querySelector('h4').textContent.toLowerCase();
+                item.style.display = term.includes(input) ? 'block' : 'none';
+            });
+        }
+
+        // --- QUIZ LOGIC ---
+        
+        let currentQIndex = 0;
+        let score = 0;
+
+        function initQuiz() {
+            currentQIndex = 0;
+            score = 0;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('restart-btn').classList.add('hidden');
+            document.getElementById('question-area').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = quizQuestions[currentQIndex];
+            document.getElementById('question-text').textContent = `${currentQIndex + 1}. ${q.q}`;
+            document.getElementById('options-area').innerHTML = q.a.map((opt, idx) => `
+                <button onclick="checkAnswer(${idx})" class="w-full text-left p-3 rounded bg-gray-50 border border-gray-200 hover:bg-teal-50 hover:border-teal-300 transition">
+                    ${opt}
+                </button>
+            `).join('');
+            document.getElementById('quiz-feedback').className = 'hidden p-4 rounded-lg mb-4 text-center font-bold';
+        }
+
+        function checkAnswer(selectedIdx) {
+            const q = quizQuestions[currentQIndex];
+            const feedback = document.getElementById('quiz-feedback');
+            const btns = document.querySelectorAll('#options-area button');
+
+            btns.forEach(btn => btn.disabled = true);
+
+            feedback.classList.remove('hidden');
+            if (selectedIdx === q.correct) {
+                feedback.textContent = "Doğru! 🎉";
+                feedback.classList.add('bg-green-100', 'text-green-700');
+                score++;
+                btns[selectedIdx].classList.add('bg-green-200', 'border-green-500');
+            } else {
+                feedback.textContent = "Yanlış.";
+                feedback.classList.add('bg-red-100', 'text-red-700');
+                btns[selectedIdx].classList.add('bg-red-200', 'border-red-500');
+                btns[q.correct].classList.add('bg-green-200', 'border-green-500');
+            }
+
+            if (currentQIndex < quizQuestions.length - 1) {
+                document.getElementById('next-btn').classList.remove('hidden');
+            } else {
+                setTimeout(() => {
+                    document.getElementById('question-area').classList.add('hidden');
+                    feedback.innerHTML = `Sınav Bitti! <br> Skorunuz: ${score} / ${quizQuestions.length}`;
+                    document.getElementById('restart-btn').classList.remove('hidden');
+                }, 1500);
+            }
+        }
+
+        function nextQuestion() {
+            currentQIndex++;
+            document.getElementById('next-btn').classList.add('hidden');
+            showQuestion();
+        }
+
+        // --- INIT ---
+
+        window.onload = () => {
+            renderTimeline();
+            renderGlossary();
+            initCharts();
+            initQuiz();
+
+            // Mobile menu toggle
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                const sidebar = document.getElementById('sidebar');
+                sidebar.classList.toggle('-translate-x-full');
+            });
+        };
+
+    </script>
+</body>
+</html>
